@@ -13,6 +13,7 @@ class ProductoForm(forms.ModelForm):
             'categoria',
             'proveedor',
             'activo',
+            'imagen',
         ]
         widgets = {
             'nombre': forms.TextInput(attrs={

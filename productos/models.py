@@ -8,6 +8,7 @@ Orden de implementación:
 from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
+from .validators import validar_imagen_producto
 from django.db import models
 
 from proveedores.models import Proveedor
@@ -76,6 +77,14 @@ class Producto(models.Model):
     )
     activo    = models.BooleanField(
         default=True, verbose_name='Activo'
+    )
+    imagen = models.ImageField(
+        upload_to='productos/',
+        null=True,
+        blank=True,
+        verbose_name='Imagen del producto',
+        help_text='Formatos: JPEG, PNG, WEBP. Máximo 5 MB.',
+        validators=[validar_imagen_producto],
     )
     creado    = models.DateTimeField(
         auto_now_add=True, verbose_name='Fecha de registro'
