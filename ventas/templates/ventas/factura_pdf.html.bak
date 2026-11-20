@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Factura {{ venta.pk }}</title>
+<style>
+    @page {
+        size: A4;
+        margin: 2cm 2cm 2.5cm 2cm;
+        @frame pie {
+            -pdf-frame-content: pie;
+            bottom: 1cm; margin-left: 2cm; margin-right: 2cm; height: 1cm;
+        }
+    }
+    body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; color: #1A1A2E; }
+    table { width: 100%; border-collapse: collapse; }
+    .encabezado td { background-color: #0A2342; color: #FFFFFF; padding: 12px; }
+    .titulo { font-size: 20pt; color: #B8860B; font-weight: bold; }
+    .lbl { background-color: #E8F0FB; font-weight: bold; color: #0A2342; width: 22%; }
+    .datos td { border: 1px solid #E8F0FB; padding: 5px; }
+    .productos th { background-color: #0A2342; color: #FFFFFF; padding: 6px; text-align: left; }
+    .productos td { border-bottom: 1px solid #E8F0FB; padding: 6px; }
+    .num { text-align: right; }
+    .totales { width: 50%; margin-left: 50%; margin-top: 12px; }
+    .totales td { border: 1px solid #E8F0FB; padding: 5px; }
+    .final td { background-color: #FDF8E8; font-weight: bold; font-size: 12pt; }
+    .nota { margin-top: 20px; font-size: 8pt; color: #5A6A7E; }
+    #pie { font-size: 8pt; color: #5A6A7E; text-align: right; }
+</style>
+</head>
+<body>
+
+<table class="encabezado">
+    <tr>
+        {% if config.logo %}
+        <td width="12%"><img src="{{ config.logo.url }}" width="55"></td>
+        {% endif %}
+        <td>
+            <span class="titulo">FACTURA</span><br>
+            {{ config.nombre_empresa }}
+            {% if config.rfc %}<br>RFC: {{ config.rfc }}{% endif %}
+        </td>
+        <td class="num">
+            <b># {{ venta.pk|stringformat:"05d" }}</b><br>
+            {{ venta.fecha|date:"d/m/Y H:i" }}
+        </td>
+    </tr>
+</table>
+
+<br>
+
+<table class="datos">
+    <tr>
+        <td class="lbl">Cliente</td><td>{{ venta.cliente.nombre }}</td>
+        <td class="lbl">Correo</td><td>{{ venta.cliente.correo }}</td>
+    </tr>
+    <tr>
+        <td class="lbl">Teléfono</td><td>{{ venta.cliente.telefono|default:"—" }}</td>
+        <td class="lbl">Moneda</td><td>{{ config.moneda }}</td>
+    </tr>
+</table>
+
+<br>
+
+<table class="productos">
+    <thead>
+        <tr>
+            <th width="5%">#</th>
+            <th width="40%">Producto</th>
+            <th class="num" width="20%">Precio unit.</th>
+            <th class="num" width="10%">Cant.</th>
+            <th class="num" width="25%">Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in venta.detalles.all %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ d.producto.nombre }}</td>
+            <td class="num">${{ d.precio_unitario }}</td>
+            <td class="num">{{ d.cantidad }}</td>
+            <td class="num">${{ d.subtotal }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">Sin líneas de detalle registradas.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<table class="totales">
+    <tr><td class="lbl">Subtotal</td><td class="num">${{ subtotal }}</td></tr>
+    <tr><td class="lbl">IVA ({{ config.iva_porcentaje }}%)</td><td class="num">${{ iva }}</td></tr>
+    <tr class="final"><td class="lbl">TOTAL</td><td class="num">${{ total }}</td></tr>
+</table>
+
+<div class="nota">
+    Documento generado por el sistema ERP Django de {{ config.nombre_empresa }}.
+</div>
+
+<div id="pie">Página <pdf:pagenumber> de <pdf:pagecount></div>
+
+</body>
+</html>

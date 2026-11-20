@@ -1,45 +1,40 @@
-# Dockerfile
-# Imagen base: Python 3.11 mínima (slim = sin paquetes innecesarios)
-FROM python:3.11-slim
+# Dockerfile - ERP Django con WeasyPrint
+FROM python:3.11-slim-bookworm
 
-# Variables de entorno para Python en contenedor
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8000
 
-# Directorio de trabajo dentro del contenedor
 WORKDIR /app
 
-# Instalar dependencias del sistema necesarias para psycopg2
+# Librerias de WeasyPrint + fuentes + psycopg2 + curl (diagnostico)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpq-dev gcc \
+    libpango-1.0-0 \
+    libpangoft2-1.0-0 \
+    libpangocairo-1.0-0 \
+    libcairo2 \
+    libcairo-gobject2 \
+    libgdk-pixbuf-2.0-0 \
+    shared-mime-info \
+    fonts-liberation \
+    fonts-dejavu-core \
+    libpq-dev \
+    gcc \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copiar e instalar dependencias Python primero (aprovecha caché de Docker)
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
-# Copiar el código fuente
 COPY . .
 
-# Recolectar archivos estáticos durante el build
 RUN python manage.py collectstatic --no-input \
     --settings=core.settings \
     || echo "collectstatic con settings base"
 
-# Exponer el puerto
-EXPOSE $PORT
+RUN sed -i 's/\r$//' docker-entrypoint.sh && chmod +x docker-entrypoint.sh
 
-# Comando por defecto: iniciar Gunicorn
-# Exponer el puerto
-EXPOSE $PORT
+EXPOSE 8000
 
-# Migrar, crear grupos y arrancar Gunicorn
-CMD python manage.py migrate --no-input \
-    && (python manage.py crear_grupos || echo "crear_grupos falló, continuando") \
-    && gunicorn core.wsgi \
-       --bind 0.0.0.0:$PORT \
-       --workers 2 \
-       --timeout 120 \
-       --log-file -
+ENTRYPOINT ["sh", "/app/docker-entrypoint.sh"]

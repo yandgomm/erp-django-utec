@@ -1,12 +1,6 @@
-# docker-compose.yml
-# Uso: docker-compose up --build
-# Requiere Docker Desktop instalado en la PC
-
-version: '3.9'
-
+# docker-compose.yml - ERP Django con WeasyPrint
 services:
 
-  # ── Base de datos PostgreSQL ────────────────────────────────────────
   db:
     image: postgres:15-alpine
     restart: unless-stopped
@@ -24,21 +18,15 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── Cache Redis (preparado para Celery en W16) ─────────────────────
   redis:
     image: redis:7-alpine
     restart: unless-stopped
     ports:
       - "6379:6379"
 
-  # ── Aplicación Django ───────────────────────────────────────────────
   web:
     build: .
     restart: unless-stopped
-    command: >
-      sh -c "python manage.py migrate &&
-             python manage.py collectstatic --no-input &&
-             gunicorn core.wsgi --bind 0.0.0.0:8000 --workers 2 --log-file -"
     volumes:
       - .:/app
       - static_volume:/app/staticfiles

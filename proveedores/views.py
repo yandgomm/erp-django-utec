@@ -1,23 +1,17 @@
 # proveedores/views.py
-"""Vistas de la app proveedores — W07.
-
-Lectura: ListView y DetailView.
-"""
-from django.views.generic import DetailView, ListView
+"""Vistas de la app proveedores — W07 (lectura), W08 (escritura)."""
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import (
-    CreateView, DeleteView, UpdateView
+    CreateView, DeleteView, DetailView, ListView, UpdateView
 )
-from .models import Proveedor
-from .forms import ProveedorForm
 
+from .forms import ProveedorForm
+from .models import Proveedor
 
 
 class ProveedorListView(ListView):
-    """Lista paginada de proveedores activos."""
-
     model               = Proveedor
     template_name       = 'proveedores/lista.html'
     context_object_name = 'proveedores'
@@ -28,15 +22,12 @@ class ProveedorListView(ListView):
 
 
 class ProveedorDetailView(DetailView):
-    """Detalle de un proveedor con sus productos asociados."""
-
     model               = Proveedor
     template_name       = 'proveedores/detalle.html'
     context_object_name = 'proveedor'
     pk_url_kwarg        = 'proveedor_id'
 
     def get_context_data(self, **kwargs):
-        """Agrega los productos del proveedor al contexto."""
         ctx = super().get_context_data(**kwargs)
         ctx['productos'] = (
             self.object.productos
@@ -48,10 +39,10 @@ class ProveedorDetailView(DetailView):
 
 
 class ProveedorCreateView(LoginRequiredMixin, CreateView):
-    model = Proveedor
-    form_class = ProveedorForm
+    model         = Proveedor
+    form_class    = ProveedorForm
     template_name = 'proveedores/crear.html'
-    success_url = reverse_lazy('proveedores:lista')
+    success_url   = reverse_lazy('proveedores:lista')
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -63,11 +54,11 @@ class ProveedorCreateView(LoginRequiredMixin, CreateView):
 
 
 class ProveedorUpdateView(LoginRequiredMixin, UpdateView):
-    model = Proveedor
-    form_class = ProveedorForm
+    model         = Proveedor
+    form_class    = ProveedorForm
     template_name = 'proveedores/editar.html'
-    pk_url_kwarg = 'proveedor_id'
-    success_url = reverse_lazy('proveedores:lista')
+    pk_url_kwarg  = 'proveedor_id'
+    success_url   = reverse_lazy('proveedores:lista')
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -79,16 +70,13 @@ class ProveedorUpdateView(LoginRequiredMixin, UpdateView):
 
 
 class ProveedorDeleteView(LoginRequiredMixin, DeleteView):
-    model = Proveedor
+    model         = Proveedor
     template_name = 'proveedores/eliminar.html'
-    pk_url_kwarg = 'proveedor_id'
-    success_url = reverse_lazy('proveedores:lista')
+    pk_url_kwarg  = 'proveedor_id'
+    success_url   = reverse_lazy('proveedores:lista')
 
     def form_valid(self, form):
-        nombre = self.object.nombre
+        nombre   = self.object.nombre
         response = super().form_valid(form)
-        messages.success(
-            self.request,
-            f'Proveedor "{nombre}" eliminado.'
-        )
+        messages.success(self.request, f'Proveedor "{nombre}" eliminado.')
         return response

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0A2342">
+    <meta name="theme-color" content="#0B3D2E">
     <title>{% block title %}ERP Django{% endblock %} · UTEC Celaya</title>
 
     <!-- Google Fonts: Playfair Display + Inter + JetBrains Mono -->
@@ -16,156 +16,193 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
-    <!-- Fable 5 AzulERP — Design System -->
+    <!-- Sistema de diseño ERP — tema verde esmeralda -->
     <style>
         /* TOKENS MODO DÍA */
         :root, [data-theme="light"] {
-            --clr-navy   : #0A2342;
-            --clr-royal  : #1B4F8A;
-            --clr-sky    : #4A90D9;
-            --clr-ice    : #E8F0FB;
+            --clr-navy   : #0B3D2E;
+            --clr-royal  : #1E7A4F;
+            --clr-sky    : #3FB57A;
+            --clr-ice    : #E9F7EF;
             --clr-gold   : #B8860B;
             --clr-amber  : #D4A017;
             --clr-cream  : #FDF8E8;
-            --clr-bg     : #F5F7FA;
+            --clr-bg     : #F4F9F6;
             --clr-surface: #FFFFFF;
-            --clr-text   : #1A1A2E;
-            --clr-muted  : #5A6A7E;
-            --clr-border : #C8D8EC;
+            --clr-text   : #12261D;
+            --clr-muted  : #587265;
+            --clr-border : #CFE5D8;
             --clr-danger : #C0392B;
             --clr-ok     : #1A7A4A;
-            --shadow-sm  : 0 1px 4px rgba(10,35,66,.08);
-            --shadow-md  : 0 4px 16px rgba(10,35,66,.12);
+            --shadow-sm  : 0 1px 4px rgba(11,61,46,.08);
+            --shadow-md  : 0 4px 16px rgba(11,61,46,.14);
         }
         /* TOKENS MODO NOCHE */
         [data-theme="dark"] {
-            --clr-navy   : #1E3A5F;
-            --clr-royal  : #2E5F9E;
-            --clr-sky    : #6BAEE8;
-            --clr-ice    : #1A2A3A;
+            --clr-navy   : #12382B;
+            --clr-royal  : #2A8F5E;
+            --clr-sky    : #5FD39A;
+            --clr-ice    : #14261F;
             --clr-gold   : #D4AF37;
             --clr-amber  : #E8C547;
             --clr-cream  : #2A2510;
-            --clr-bg     : #0D1B2A;
-            --clr-surface: #142033;
-            --clr-text   : #E2EAF4;
-            --clr-muted  : #8AA0B8;
-            --clr-border : #2A3F58;
+            --clr-bg     : #0B1712;
+            --clr-surface: #12231B;
+            --clr-text   : #E3F2EA;
+            --clr-muted  : #8FB3A0;
+            --clr-border : #22402F;
             --clr-danger : #E74C3C;
             --clr-ok     : #2ECC71;
             --shadow-sm  : 0 1px 4px rgba(0,0,0,.3);
             --shadow-md  : 0 4px 16px rgba(0,0,0,.4);
         }
+
         /* BASE */
         *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
             font-family: 'Inter','Segoe UI',sans-serif;
             font-size: 15px;
             background: var(--clr-bg);
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(63,181,122,.07), transparent 40%),
+                radial-gradient(circle at 85% 90%, rgba(184,134,11,.05), transparent 40%);
+            background-attachment: fixed;
             color: var(--clr-text);
             line-height: 1.6;
             transition: background .25s, color .25s;
             margin: 0;
         }
+
         /* NAVBAR */
         .erp-navbar {
-            background: var(--clr-navy);
+            background: linear-gradient(135deg, var(--clr-navy) 0%, var(--clr-royal) 100%);
             border-bottom: 3px solid var(--clr-gold);
             padding: .65rem 1.5rem;
             display: flex; align-items: center;
             justify-content: space-between; flex-wrap: wrap; gap: .5rem;
             box-shadow: var(--shadow-md);
+            position: sticky; top: 0; z-index: 1000;
         }
         .erp-brand {
             font-family: 'Playfair Display',Georgia,serif;
             font-size: 1.3rem; font-weight: 700;
-            color: var(--clr-gold) !important;
+            color: var(--clr-amber) !important;
             text-decoration: none; letter-spacing: .04em;
         }
-        .erp-brand span { color: rgba(255,255,255,.7); font-weight: 300; font-size: .85em; }
+        .erp-brand span { color: rgba(255,255,255,.75); font-weight: 300; font-size: .85em; }
         .erp-nav-links { display: flex; align-items: center; gap: .25rem; flex-wrap: wrap; }
         .erp-nav-link {
-            color: rgba(255,255,255,.82) !important;
+            color: rgba(255,255,255,.88) !important;
             font-size: .88rem; font-weight: 500;
             padding: .35rem .75rem; border-radius: 6px;
             text-decoration: none;
-            transition: background .2s, color .2s;
+            transition: background .2s, color .2s, box-shadow .2s;
         }
         .erp-nav-link:hover, .erp-nav-link.active {
-            background: var(--clr-royal); color: #FFF !important;
+            background: rgba(255,255,255,.16);
+            color: #FFF !important;
+            box-shadow: inset 0 -2px 0 var(--clr-amber);
         }
         .theme-toggle {
-            background: var(--clr-gold); color: var(--clr-navy);
+            background: var(--clr-amber); color: var(--clr-navy);
             border: none; border-radius: 50%;
             width: 32px; height: 32px; font-size: .9rem;
             cursor: pointer; transition: transform .2s;
         }
-        .theme-toggle:hover { transform: rotate(20deg); }
+        .theme-toggle:hover { transform: rotate(20deg) scale(1.1); }
+
         /* CONTENIDO */
         .erp-main { padding: 2rem 0; min-height: calc(100vh - 110px); }
+
         /* CARDS */
         .erp-card {
             background: var(--clr-surface);
             border: 1px solid var(--clr-border);
+            border-top: 4px solid var(--clr-sky);
             border-radius: 12px; box-shadow: var(--shadow-sm);
             padding: 1.5rem; margin-bottom: 1.5rem;
-            transition: box-shadow .2s;
+            transition: box-shadow .2s, transform .2s;
+            animation: erpFadeUp .45s ease both;
         }
-        .erp-card:hover { box-shadow: var(--shadow-md); }
+        .erp-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
         .erp-card-header {
-            background: var(--clr-navy); color: #FFF;
-            border-radius: 10px 10px 0 0;
+            background: linear-gradient(135deg, var(--clr-navy), var(--clr-royal));
+            color: #FFF;
+            border-radius: 8px 8px 0 0;
             padding: .85rem 1.25rem;
-            border-left: 5px solid var(--clr-gold);
+            border-left: 5px solid var(--clr-amber);
             font-family: 'Playfair Display',serif;
             font-size: 1.05rem; letter-spacing: .03em;
             margin: -1.5rem -1.5rem 1.5rem;
         }
+
         /* TABLAS */
         .erp-table {
             width: 100%; border-collapse: separate; border-spacing: 0;
             border-radius: 10px; overflow: hidden; box-shadow: var(--shadow-sm);
         }
         .erp-table thead th {
-            background: var(--clr-navy); color: #FFF;
+            background: linear-gradient(135deg, var(--clr-navy), var(--clr-royal));
+            color: #FFF;
             font-weight: 600; font-size: .82rem;
             text-transform: uppercase; letter-spacing: .06em;
-            padding: .75rem 1rem; border-bottom: 3px solid var(--clr-gold);
+            padding: .75rem 1rem; border-bottom: 3px solid var(--clr-amber);
         }
         .erp-table tbody td {
             background: var(--clr-surface); padding: .65rem 1rem;
             border-bottom: 1px solid var(--clr-border); font-size: .9rem;
         }
         .erp-table tbody tr:nth-child(even) td { background: var(--clr-ice); }
-        .erp-table tbody tr:hover td { background: rgba(74,144,217,.08); }
+        .erp-table tbody tr:hover td { background: rgba(63,181,122,.14); }
         .erp-table tfoot td {
             background: var(--clr-cream); color: var(--clr-gold);
             font-weight: 700; border-top: 2px solid var(--clr-gold);
         }
+
         /* BOTONES */
         .btn-erp-primary {
-            background: var(--clr-navy); color: #FFF;
+            background: linear-gradient(135deg, var(--clr-navy), var(--clr-royal));
+            color: #FFF;
             border: 2px solid var(--clr-gold); border-radius: 8px;
             padding: .45rem 1.2rem; font-weight: 600; font-size: .88rem;
             cursor: pointer; text-decoration: none; display: inline-block;
-            transition: background .2s, color .2s;
+            box-shadow: 0 2px 6px rgba(11,61,46,.2);
+            transition: transform .15s, box-shadow .15s, background .2s, color .2s;
         }
-        .btn-erp-primary:hover { background: var(--clr-gold); color: var(--clr-navy); }
-        .btn-erp-gold {
+        .btn-erp-primary:hover {
             background: var(--clr-gold); color: var(--clr-navy);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(11,61,46,.28);
+        }
+        .btn-erp-gold {
+            background: linear-gradient(135deg, var(--clr-amber), var(--clr-gold));
+            color: var(--clr-navy);
             border: 2px solid var(--clr-navy); border-radius: 8px;
             padding: .45rem 1.2rem; font-weight: 700;
             cursor: pointer; text-decoration: none; display: inline-block;
-            transition: background .2s;
+            box-shadow: 0 2px 6px rgba(11,61,46,.2);
+            transition: transform .15s, box-shadow .15s, filter .2s;
         }
-        .btn-erp-gold:hover { background: var(--clr-amber); }
+        .btn-erp-gold:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(11,61,46,.28);
+        }
         .btn-erp-danger {
             background: var(--clr-danger); color: #FFF; border: none;
             border-radius: 8px; padding: .4rem 1rem;
             font-weight: 600; font-size: .85rem;
             cursor: pointer; text-decoration: none; display: inline-block;
+            box-shadow: 0 2px 6px rgba(192,57,43,.25);
+            transition: transform .15s, box-shadow .15s;
+        }
+        .btn-erp-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(192,57,43,.35);
         }
         .btn-erp-sm { padding: .25rem .7rem; font-size: .8rem; }
+
         /* FORMULARIOS */
         .erp-label {
             font-size: .83rem; font-weight: 600; color: var(--clr-muted);
@@ -179,9 +216,10 @@
             transition: border-color .2s, box-shadow .2s;
         }
         .erp-input:focus {
-            outline: none; border-color: var(--clr-sky);
-            box-shadow: 0 0 0 3px rgba(74,144,217,.18);
+            outline: none; border-color: var(--clr-royal);
+            box-shadow: 0 0 0 4px rgba(63,181,122,.22);
         }
+
         /* BADGES */
         .badge-erp-active {
             background: rgba(26,122,74,.12); color: var(--clr-ok);
@@ -200,33 +238,41 @@
             font-size: .75rem; padding: .2rem .7rem;
             border-radius: 20px; font-weight: 700;
         }
+
         /* ALERTAS */
         .erp-alert-danger {
             background: rgba(192,57,43,.08); border: 1px solid rgba(192,57,43,.3);
             border-left: 5px solid var(--clr-danger); border-radius: 8px;
-            padding: 1rem 1.25rem;
+            padding: 1rem 1.25rem; animation: erpSlideIn .35s ease both;
         }
         .erp-alert-info {
             background: var(--clr-ice); border: 1px solid var(--clr-border);
             border-left: 5px solid var(--clr-sky); border-radius: 8px;
-            padding: 1rem 1.25rem;
+            padding: 1rem 1.25rem; animation: erpSlideIn .35s ease both;
         }
         .erp-alert-success {
             background: rgba(26,122,74,.08); border: 1px solid rgba(26,122,74,.3);
             border-left: 5px solid var(--clr-ok); border-radius: 8px;
-            padding: 1rem 1.25rem;
+            padding: 1rem 1.25rem; animation: erpSlideIn .35s ease both;
         }
+
         /* TÍTULO DE PÁGINA */
         .erp-page-title {
             display: flex; align-items: center; gap: 1rem;
             margin-bottom: 1.5rem; padding-bottom: .75rem;
-            border-bottom: 2px solid var(--clr-border);
+            position: relative;
+        }
+        .erp-page-title::after {
+            content: ""; position: absolute; left: 0; bottom: 0;
+            width: 100%; height: 3px; border-radius: 3px;
+            background: linear-gradient(90deg, var(--clr-sky), var(--clr-amber), transparent);
         }
         .erp-page-title h2 {
             font-family: 'Playfair Display',serif;
             font-size: 1.6rem; color: var(--clr-navy); margin: 0;
         }
         [data-theme="dark"] .erp-page-title h2 { color: var(--clr-sky); }
+
         /* CÓDIGO */
         code, .mono {
             font-family: 'JetBrains Mono',Consolas,monospace;
@@ -235,13 +281,33 @@
         }
         [data-theme="dark"] code,
         [data-theme="dark"] .mono {
-            color: var(--clr-sky); background: rgba(74,144,217,.12);
+            color: var(--clr-sky); background: rgba(63,181,122,.14);
         }
+
         /* FOOTER */
         .erp-footer {
-            background: var(--clr-navy); color: rgba(255,255,255,.6);
+            background: linear-gradient(135deg, var(--clr-navy), var(--clr-royal));
+            color: rgba(255,255,255,.7);
             text-align: center; font-size: .78rem;
             padding: .75rem; border-top: 2px solid var(--clr-gold);
+        }
+
+        /* EXTRAS */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--clr-sky); border-radius: 8px; }
+        ::-webkit-scrollbar-track { background: var(--clr-ice); }
+        ::selection { background: var(--clr-sky); color: #fff; }
+
+        @keyframes erpFadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes erpSlideIn {
+            from { opacity: 0; transform: translateX(-14px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { animation: none !important; transition: none !important; }
         }
     </style>
     {% block extra_css %}{% endblock %}
@@ -253,15 +319,15 @@
 <nav class="erp-navbar">
     <a class="erp-brand" href="/">📦 ERP Django <span>· UTEC Celaya</span></a>
     <div class="erp-nav-links">
-        <a href="{% url 'productos:lista' %}"
+        <a href="/productos/"
            class="erp-nav-link {% block nav_productos %}{% endblock %}">Productos</a>
-        <a href="{% url 'clientes:lista' %}"
+        <a href="/clientes/"
            class="erp-nav-link {% block nav_clientes %}{% endblock %}">Clientes</a>
-        <a href="{% url 'proveedores:lista' %}"
+        <a href="/proveedores/"
            class="erp-nav-link {% block nav_proveedores %}{% endblock %}">Proveedores</a>
-        <a href="{% url 'ventas:lista' %}"
+        <a href="/ventas/"
            class="erp-nav-link {% block nav_ventas %}{% endblock %}">Ventas</a>
-        <a href="{% url 'reportes:inicio' %}"
+        <a href="/reportes/"
            class="erp-nav-link {% block nav_reportes %}{% endblock %}">Reportes</a>
         <a href="/admin/" class="erp-nav-link">Admin</a>
         {% if user.is_authenticated %}
@@ -298,7 +364,7 @@
 
 <!-- FOOTER -->
 <footer class="erp-footer">
-    ERP Django · Django 4.2 LTS · Fable 5 AzulERP · UTEC Celaya · Espiral 1
+    ERP Django · Django 4.2 LTS · UTEC Celaya · Técnico en Programación
 </footer>
 
 <!-- Bootstrap JS -->

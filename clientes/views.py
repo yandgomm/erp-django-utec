@@ -1,27 +1,17 @@
 # clientes/views.py
-"""Vistas de la app clientes — W07.
-
-Lectura: ListView y DetailView.
-Escritura (Create/Update/Delete): W08.
-"""
+"""Vistas de la app clientes — W07 (lectura), W08/W09 (escritura)."""
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import (
-    ListView,
-    DetailView,
-    CreateView,
-    UpdateView,
-    DeleteView,
+    CreateView, DeleteView, DetailView, ListView, UpdateView
 )
-from .models import Cliente
+
 from .forms import ClienteForm
+from .models import Cliente
 
 
 class ClienteListView(ListView):
-    """Lista paginada de clientes activos."""
-
     model               = Cliente
     template_name       = 'clientes/lista.html'
     context_object_name = 'clientes'
@@ -32,28 +22,22 @@ class ClienteListView(ListView):
 
 
 class ClienteDetailView(DetailView):
-    """Detalle de un cliente con su historial de ventas."""
-
     model               = Cliente
     template_name       = 'clientes/detalle.html'
     context_object_name = 'cliente'
     pk_url_kwarg        = 'cliente_id'
 
     def get_context_data(self, **kwargs):
-        """Agrega las ventas del cliente al contexto."""
         ctx = super().get_context_data(**kwargs)
-        ctx['ventas'] = (
-            self.object.ventas
-            .order_by('-fecha')[:10]   # últimas 10 ventas
-        )
+        ctx['ventas'] = self.object.ventas.order_by('-fecha')[:10]
         return ctx
 
 
 class ClienteCreateView(LoginRequiredMixin, CreateView):
-    model = Cliente
-    form_class = ClienteForm
+    model         = Cliente
+    form_class    = ClienteForm
     template_name = 'clientes/crear.html'
-    success_url = reverse_lazy('clientes:lista')
+    success_url   = reverse_lazy('clientes:lista')
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -65,11 +49,11 @@ class ClienteCreateView(LoginRequiredMixin, CreateView):
 
 
 class ClienteUpdateView(LoginRequiredMixin, UpdateView):
-    model = Cliente
-    form_class = ClienteForm
+    model         = Cliente
+    form_class    = ClienteForm
     template_name = 'clientes/editar.html'
-    pk_url_kwarg = 'cliente_id'
-    success_url = reverse_lazy('clientes:lista')
+    pk_url_kwarg  = 'cliente_id'
+    success_url   = reverse_lazy('clientes:lista')
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -79,19 +63,17 @@ class ClienteUpdateView(LoginRequiredMixin, UpdateView):
         )
         return response
 
+
 class ClienteDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
+    model               = Cliente
+    template_name       = 'clientes/eliminar.html'
+    pk_url_kwarg        = 'cliente_id'
+    success_url         = reverse_lazy('clientes:lista')
     permission_required = 'clientes.delete_cliente'
-    raise_exception = True
-    model = Cliente
-    template_name = 'clientes/eliminar.html'
-    pk_url_kwarg = 'cliente_id'
-    success_url = reverse_lazy('clientes:lista')
+    raise_exception     = True
 
     def form_valid(self, form):
-        nombre = self.object.nombre
+        nombre   = self.object.nombre
         response = super().form_valid(form)
-        messages.success(
-            self.request,
-            f'Cliente "{nombre}" eliminado.'
-        )
+        messages.success(self.request, f'Cliente "{nombre}" eliminado.')
         return response
