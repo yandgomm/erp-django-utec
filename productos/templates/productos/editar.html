@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% block title %}Editar — {{ producto.nombre }}{% endblock %}
 {% block nav_productos %}active{% endblock %}
@@ -18,14 +17,16 @@
             {{ field }}
             {% if field.errors %}
                 {% for e in field.errors %}
-                    <p style="color:var(--clr-danger);font-size:.82rem;margin:.25rem 0 0;">{{ e }}</p>
+                    <p style="color:var(--clr-danger);font-size:.82rem;
+                              margin:.25rem 0 0;">{{ e }}</p>
                 {% endfor %}
             {% endif %}
         </div>
         {% endfor %}
         <div class="d-flex gap-2 mt-3">
             <button type="submit" class="btn-erp-gold">Actualizar</button>
-            <a href="{% url 'productos:detalle' producto.pk %}" class="btn-erp-primary">Cancelar</a>
+            <a href="{% url 'productos:detalle' producto.pk %}"
+               class="btn-erp-primary">Cancelar</a>
         </div>
     </form>
 </div>

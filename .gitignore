@@ -6,3 +6,10 @@ __pycache__/
 staticfiles/
 media/
 models_roto.txt
+*.bak
+resultado.txt
+views_respaldo.py
+
+*.bak
+resultado.txt
+views_respaldo.py

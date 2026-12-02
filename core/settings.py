@@ -22,12 +22,14 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.sites',        # ← requerido por allauth
+    # 'catalogo',                    # ← nuevo
     # Terceros
     'allauth',                     # ← nuevo
     'allauth.account',             # ← nuevo
     'allauth.socialaccount',       # ← nuevo (para OAuth futuro)
     'rest_framework',
     'rest_framework.authtoken',    # ← W10: tokens de autenticación
+    'django_filters',  
     'whitenoise.runserver_nostatic',
     # Apps del ERP
     'clientes',
@@ -36,6 +38,7 @@ INSTALLED_APPS = [
     'ventas',
     'reportes',
     'configuracion',
+    'catalogo', 
 ]
 
 MIDDLEWARE = [
@@ -64,6 +67,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'catalogo.context_processors.carrito_info',
             ],
         },
     },

@@ -5,6 +5,10 @@ Verifica: HTTP 200, templates correctos, contexto con objetos,
 
 Ejecutar con:
     python manage.py test tests.test_w07_vistas_lectura --verbosity=2
+
+Resultado esperado:
+    Ran 12 tests in X.XXXs
+    OK
 """
 from decimal import Decimal
 
@@ -139,4 +143,4 @@ class VentaVistaTest(TestCase):
             reverse('ventas:detalle', args=[self.venta.pk])
         )
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, '200.00')   # total = 2 × 100
+        self.assertContains(r, '200.00')   # total = 2 × 100S

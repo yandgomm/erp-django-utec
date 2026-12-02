@@ -1,29 +1,34 @@
 # productos/views.py
-"""Vistas de la app productos — W07 (lectura), W08/W09 (escritura), W12 (Excel)."""
+"""Vistas de la app productos — W07.
+
+ListView y DetailView con select_related y paginación.
+Escritura (Create/Update/Delete) se implementa en W08.
+"""
+from django.views.generic import DetailView, ListView
+# productos/views.py — agregar los imports al inicio del archivo:
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.http import HttpResponse
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView, DeleteView, DetailView, ListView, UpdateView
 )
-from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill
 
 from .forms import ProductoForm
+
+
 from .models import Producto
 
 
-# ── LECTURA (W07) ─────────────────────────────────────────────────────────
-
 class ProductoListView(ListView):
+    """Lista paginada de productos activos."""
+
     model               = Producto
     template_name       = 'productos/lista.html'
     context_object_name = 'productos'
     paginate_by         = 20
 
     def get_queryset(self):
+        """Devuelve productos activos con FKs pre-cargadas (evita N+1)."""
         return (
             Producto.objects
             .select_related('categoria', 'proveedor')
@@ -33,24 +38,42 @@ class ProductoListView(ListView):
 
 
 class ProductoDetailView(DetailView):
+    """Detalle de un producto por ID de URL."""
+
     model               = Producto
     template_name       = 'productos/detalle.html'
     context_object_name = 'producto'
     pk_url_kwarg        = 'producto_id'
 
     def get_queryset(self):
+        """Pre-carga FKs para evitar queries adicionales en el template."""
         return Producto.objects.select_related('categoria', 'proveedor')
+    
+# productos/views.py — agregar los imports al inicio del archivo:
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
+from django.views.generic import (
+    CreateView, DeleteView, DetailView, ListView, UpdateView
+)
 
+from .forms import ProductoForm
 
-# ── ESCRITURA (W08 + W09) ─────────────────────────────────────────────────
 
 class ProductoCreateView(LoginRequiredMixin, CreateView):
+    """Formulario para crear un nuevo producto.
+
+    LoginRequiredMixin PRIMERO en la herencia (obligatorio).
+    Redirige a /accounts/login/ si el usuario no está autenticado.
+    """
+
     model         = Producto
     form_class    = ProductoForm
     template_name = 'productos/crear.html'
-    success_url   = reverse_lazy('productos:lista')
+    success_url   = reverse_lazy('productos:lista')  # reverse_lazy (no reverse)
 
     def form_valid(self, form):
+        """Agrega mensaje flash de éxito al guardar."""
         response = super().form_valid(form)
         messages.success(
             self.request,
@@ -60,6 +83,8 @@ class ProductoCreateView(LoginRequiredMixin, CreateView):
 
 
 class ProductoUpdateView(LoginRequiredMixin, UpdateView):
+    """Formulario para editar un producto existente."""
+
     model         = Producto
     form_class    = ProductoForm
     template_name = 'productos/editar.html'
@@ -75,45 +100,23 @@ class ProductoUpdateView(LoginRequiredMixin, UpdateView):
         return response
 
 
-class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
-    model               = Producto
-    template_name       = 'productos/eliminar.html'
-    pk_url_kwarg        = 'producto_id'
-    success_url         = reverse_lazy('productos:lista')
-    permission_required = 'productos.delete_producto'
-    raise_exception     = True
+class ProductoDeleteView(LoginRequiredMixin, DeleteView):
+    """Confirmación y borrado de un producto.
+
+    SOLO acepta POST. El template debe incluir
+    un formulario con {% csrf_token %} para evitar CSRF.
+    """
+
+    model         = Producto
+    template_name = 'productos/eliminar.html'
+    pk_url_kwarg  = 'producto_id'
+    success_url   = reverse_lazy('productos:lista')
 
     def form_valid(self, form):
         nombre   = self.object.nombre
         response = super().form_valid(form)
-        messages.success(self.request, f'Producto "{nombre}" eliminado.')
+        messages.success(
+            self.request,
+            f'Producto "{nombre}" eliminado.'
+        )
         return response
-
-
-# ── EXCEL (W12) ───────────────────────────────────────────────────────────
-
-@login_required
-def exportar_excel(request):
-    """Descarga el inventario de productos en .xlsx."""
-    wb = Workbook()
-    ws = wb.active
-    ws.title = 'Inventario'
-
-    ws.append(['ID', 'Nombre', 'Categoría', 'Proveedor', 'Precio', 'Stock', 'Activo'])
-    for c in ws[1]:
-        c.font = Font(bold=True, color='FFFFFF')
-        c.fill = PatternFill('solid', fgColor='0A2342')
-
-    for p in Producto.objects.select_related('categoria', 'proveedor').order_by('nombre'):
-        ws.append([
-            p.pk, p.nombre, p.categoria.nombre,
-            p.proveedor.nombre if p.proveedor else '',
-            float(p.precio), p.stock, 'Sí' if p.activo else 'No',
-        ])
-
-    response = HttpResponse(
-        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    )
-    response['Content-Disposition'] = 'attachment; filename="inventario.xlsx"'
-    wb.save(response)
-    return response

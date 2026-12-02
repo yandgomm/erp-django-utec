@@ -1,17 +1,24 @@
 # proveedores/views.py
-"""Vistas de la app proveedores — W07 (lectura), W08 (escritura)."""
+"""Vistas de la app proveedores — W07.
+
+Lectura: ListView y DetailView.
+"""
+from django.views.generic import DetailView, ListView
+# proveedores/views.py — agregar imports al inicio:
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView, DeleteView, DetailView, ListView, UpdateView
 )
-
 from .forms import ProveedorForm
+
 from .models import Proveedor
 
 
 class ProveedorListView(ListView):
+    """Lista paginada de proveedores activos."""
+
     model               = Proveedor
     template_name       = 'proveedores/lista.html'
     context_object_name = 'proveedores'
@@ -22,12 +29,15 @@ class ProveedorListView(ListView):
 
 
 class ProveedorDetailView(DetailView):
+    """Detalle de un proveedor con sus productos asociados."""
+
     model               = Proveedor
     template_name       = 'proveedores/detalle.html'
     context_object_name = 'proveedor'
     pk_url_kwarg        = 'proveedor_id'
 
     def get_context_data(self, **kwargs):
+        """Agrega los productos del proveedor al contexto."""
         ctx = super().get_context_data(**kwargs)
         ctx['productos'] = (
             self.object.productos
@@ -36,9 +46,10 @@ class ProveedorDetailView(DetailView):
             .order_by('nombre')
         )
         return ctx
-
-
+    
 class ProveedorCreateView(LoginRequiredMixin, CreateView):
+    """Formulario para crear un proveedor."""
+
     model         = Proveedor
     form_class    = ProveedorForm
     template_name = 'proveedores/crear.html'
@@ -54,6 +65,8 @@ class ProveedorCreateView(LoginRequiredMixin, CreateView):
 
 
 class ProveedorUpdateView(LoginRequiredMixin, UpdateView):
+    """Formulario para editar un proveedor."""
+
     model         = Proveedor
     form_class    = ProveedorForm
     template_name = 'proveedores/editar.html'
@@ -70,6 +83,8 @@ class ProveedorUpdateView(LoginRequiredMixin, UpdateView):
 
 
 class ProveedorDeleteView(LoginRequiredMixin, DeleteView):
+    """Confirmación y borrado de un proveedor."""
+
     model         = Proveedor
     template_name = 'proveedores/eliminar.html'
     pk_url_kwarg  = 'proveedor_id'
