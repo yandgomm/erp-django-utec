@@ -8,6 +8,7 @@ Resultado esperado:
     OK
 """
 from decimal import Decimal
+from unittest import skipUnless
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -17,6 +18,14 @@ from clientes.models      import Cliente
 from configuracion.models import ConfiguracionERP
 from productos.models     import Categoria, Producto
 from ventas.models        import DetalleVenta, Venta
+
+try:
+    import weasyprint
+    HAY_WEASYPRINT = True
+except (ImportError, OSError):
+    HAY_WEASYPRINT = False
+
+MOTIVO = 'WeasyPrint no disponible en este equipo'
 
 
 class VentaPDFTest(TestCase):
@@ -44,21 +53,25 @@ class VentaPDFTest(TestCase):
         self.assertEqual(r.status_code, 302)
         self.assertIn('/accounts/login/', r['Location'])
 
+    @skipUnless(HAY_WEASYPRINT, MOTIVO)
     def test_pdf_con_auth_devuelve_200(self):
         self.client.force_login(self.user)
         r = self.client.get(reverse('ventas:pdf', args=[self.venta.pk]))
         self.assertEqual(r.status_code, 200)
 
+    @skipUnless(HAY_WEASYPRINT, MOTIVO)
     def test_pdf_content_type_application_pdf(self):
         self.client.force_login(self.user)
         r = self.client.get(reverse('ventas:pdf', args=[self.venta.pk]))
         self.assertIn('application/pdf', r.get('Content-Type', ''))
 
+    @skipUnless(HAY_WEASYPRINT, MOTIVO)
     def test_pdf_empieza_con_header_pdf(self):
         self.client.force_login(self.user)
         r = self.client.get(reverse('ventas:pdf', args=[self.venta.pk]))
         self.assertEqual(r.content[:4], b'%PDF')
 
+    @skipUnless(HAY_WEASYPRINT, MOTIVO)
     def test_pdf_content_disposition_attachment(self):
         self.client.force_login(self.user)
         r = self.client.get(reverse('ventas:pdf', args=[self.venta.pk]))
@@ -66,11 +79,13 @@ class VentaPDFTest(TestCase):
         self.assertIn('attachment', disposition)
         self.assertIn('.pdf', disposition)
 
+    @skipUnless(HAY_WEASYPRINT, MOTIVO)
     def test_pdf_venta_inexistente_devuelve_404(self):
         self.client.force_login(self.user)
         r = self.client.get(reverse('ventas:pdf', args=[9999]))
         self.assertEqual(r.status_code, 404)
 
+    @skipUnless(HAY_WEASYPRINT, MOTIVO)
     def test_pdf_es_mayor_que_1kb(self):
         self.client.force_login(self.user)
         r = self.client.get(reverse('ventas:pdf', args=[self.venta.pk]))

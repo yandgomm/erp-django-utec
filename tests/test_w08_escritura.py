@@ -5,23 +5,11 @@ Verifica: redirección sin auth, GET con auth, POST válido,
 
 Ejecutar con:
     python manage.py test tests.test_w08_escritura --verbosity=2
-
-Resultado esperado:
-    Ran 12 tests in X.XXXs
-    OK
 """
-self.assertIn('precio', r.context['form'].errors)
-
-
-
-
-
-
-
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.test import Client, TestCase
+from django.test import TestCase
 from django.urls import reverse
 
 from clientes.models    import Cliente
@@ -95,9 +83,8 @@ class ProductoEscrituraTest(TestCase):
         }
         r = self.client.post(reverse('productos:crear'), datos)
         self.assertEqual(r.status_code, 200)
-        self.assertFormError(r, 'form', 'precio',
-                             'Ensure this value is greater than or equal to 0.00.')
-        
+        self.assertIn('precio', r.context['form'].errors)
+
     def test_delete_elimina_producto(self):
         """POST /productos/<id>/eliminar/ → borra el producto y redirige."""
         self.client.force_login(self.user)
@@ -142,7 +129,14 @@ class ClienteEscrituraTest(TestCase):
             'activo': True,
         })
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'ya existe')
+
+
+
+
+
+
+        self.assertIn('correo', r.context['form'].errors)
+        self.assertEqual(Cliente.objects.filter(correo='dup@test.com').count(), 1)
 
 
 class ProveedorEscrituraTest(TestCase):

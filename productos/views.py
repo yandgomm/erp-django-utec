@@ -120,3 +120,30 @@ class ProductoDeleteView(LoginRequiredMixin, DeleteView):
             f'Producto "{nombre}" eliminado.'
         )
         return response
+
+
+
+# ── Exportación a Excel ─────────────────────────────────────────
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
+from openpyxl import Workbook
+
+from .models import Producto
+
+
+@login_required
+def exportar_excel(request):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = 'Productos'
+    ws.append(['Nombre', 'Categoría', 'Precio', 'Stock'])
+
+    for p in Producto.objects.select_related('categoria'):
+        ws.append([p.nombre, str(p.categoria), p.precio, p.stock])
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = 'attachment; filename="productos.xlsx"'
+    wb.save(response)
+    return response

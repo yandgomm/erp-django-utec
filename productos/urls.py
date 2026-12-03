@@ -10,6 +10,7 @@ urlpatterns = [
     # Lectura (W07)
     path('', views.ProductoListView.as_view(), name='lista'),
     path('<int:producto_id>/', views.ProductoDetailView.as_view(), name='detalle'),
+    path('exportar-excel/', views.exportar_excel, name='exportar_excel'),
 
     # Escritura (W08)
     path('nuevo/', views.ProductoCreateView.as_view(), name='crear'),
