@@ -82,11 +82,29 @@ class VentaDetailView(DetailView):
     pk_url_kwarg = 'venta_id'
 
 
-# ── W12: PDF con WeasyPrint ─────────────────────────────────────────
+# ── W12: PDF con xhtml2pdf (sin Docker) ─────────────────────────────
+def _resolver_recurso(uri, rel):
+    """link_callback de xhtml2pdf: convierte /media/ y /static/ en rutas del disco."""
+    import os
+
+    from django.conf import settings
+
+    media_url = settings.MEDIA_URL or '/media/'
+    static_url = settings.STATIC_URL or '/static/'
+    if uri.startswith(media_url) and getattr(settings, 'MEDIA_ROOT', None):
+        return os.path.join(settings.MEDIA_ROOT, uri[len(media_url):])
+    if uri.startswith(static_url) and getattr(settings, 'STATIC_ROOT', None):
+        return os.path.join(settings.STATIC_ROOT, uri[len(static_url):])
+    return uri
+
+
 @login_required
 def venta_pdf(request, venta_id: int) -> HttpResponse:
-    """Genera y descarga la factura de una venta en PDF (WeasyPrint)."""
-    import weasyprint  # import local: solo disponible dentro de Docker/Linux
+    """Genera la factura de una venta en PDF (xhtml2pdf, sin Docker)."""
+    import os
+
+    from django.template.loader import get_template
+    from xhtml2pdf import pisa
 
     from configuracion.models import ConfiguracionERP
 
@@ -102,28 +120,40 @@ def venta_pdf(request, venta_id: int) -> HttpResponse:
     iva = (subtotal * config.iva_porcentaje / Decimal('100')).quantize(
         Decimal('0.01')
     )
-    total_con_iva = subtotal + iva
+    total = subtotal + iva
 
-    html_string = render_to_string(
-        'ventas/factura_pdf.html',
+    # Logo (opcional): solo si existe el campo y el archivo está en disco
+    logo_path = None
+    logo = getattr(config, 'logo', None)
+    if logo:
+        try:
+            if os.path.exists(logo.path):
+                logo_path = logo.path
+        except Exception:
+            logo_path = None
+
+    html = get_template('ventas/factura_pdf.html').render(
         {
             'venta': venta,
             'config': config,
             'hoy': date.today(),
+            'logo_path': logo_path,
             'subtotal': subtotal,
             'iva': iva,
-            'total_con_iva': total_con_iva,
+            
+            'total': total,
+            'total_con_iva': total,
         },
-        request=request,
+        request,
     )
 
-    pdf_bytes = weasyprint.HTML(
-        string=html_string,
-        base_url=request.build_absolute_uri('/'),
-    ).write_pdf()
-
-    response = HttpResponse(pdf_bytes, content_type='application/pdf')
+    response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = (
-        f'attachment; filename="factura_{venta.pk:05d}.pdf"'
+        f'inline; filename="factura_{venta.pk:05d}.pdf"'
     )
+    estado = pisa.CreatePDF(
+        html, dest=response, link_callback=_resolver_recurso, encoding='utf-8'
+    )
+    if estado.err:
+        return HttpResponse('Error al generar el PDF.', status=500)
     return response

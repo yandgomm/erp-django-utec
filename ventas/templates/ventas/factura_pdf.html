@@ -2,221 +2,92 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Factura {{ venta.pk|stringformat:"05d" }}</title>
+<title>Factura {{ venta.pk }}</title>
 <style>
-    /* ── Página: tamaño, márgenes, encabezado y pie en cada hoja ── */
     @page {
-        size: A4 portrait;
-        margin: 2.5cm 2cm 2.5cm 2cm;
-
-        @top-left {
-            content: element(header-running);
-            width: 17cm;
-        }
-        @bottom-left {
-            content: string(empresa-nombre);
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 8.5pt;
-            color: #5A6A7E;
-        }
-        @bottom-right {
-            content: "Página " counter(page) " de " counter(pages);
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 8.5pt;
-            color: #5A6A7E;
+        size: a4 portrait;
+        margin: 2cm 2cm 2.5cm 2cm;
+        @frame pie {
+            -pdf-frame-content: contenido_pie;
+            left: 2cm; width: 17cm; top: 27.2cm; height: 1cm;
         }
     }
-    /* La primera página ya trae el bloque de encabezado completo */
-    @page :first {
-        margin-top: 2cm;
-        @top-left { content: none; }
-    }
-
-    * { box-sizing: border-box; }
-    body {
-        margin: 0;
-        font-family: Arial, Helvetica, sans-serif;
-        font-size: 10pt;
-        color: #1A1A2E;
-        line-height: 1.4;
-    }
-    table { border-collapse: collapse; width: 100%; }
-
-    /* ── Encabezado reducido (páginas 2 en adelante) ── */
-    #header-running {
-        position: running(header-running);
-        width: 17cm;
-        border-bottom: 2px solid #B8860B;
-        padding-bottom: 3px;
-        font-size: 9pt;
-    }
-    #header-running td { padding: 0; }
-    #header-running .r-empresa { font-weight: bold; color: #0A2342; }
-    #header-running .r-folio { text-align: right; font-weight: bold; color: #B8860B; }
-
-    /* Texto que se repite en el pie izquierdo */
-    .nombre-empresa { string-set: empresa-nombre content(); }
-
-    /* ── Encabezado principal (primera página) ── */
-    .header { margin-bottom: 16px; border-bottom: 4px solid #B8860B; }
-    .header td { background-color: #0A2342; color: #FFFFFF; padding: 14px 16px; vertical-align: middle; }
-    .header img { width: 56px; height: 56px; object-fit: contain; }
-    .logo-placeholder { font-size: 24pt; }
-    .titulo { font-size: 22pt; font-weight: bold; color: #B8860B; }
-    .empresa-linea { color: #DDE6F3; font-size: 10pt; }
-    .folio { text-align: right; }
-    .folio .folio-num { font-size: 15pt; font-weight: bold; color: #B8860B; }
-    .folio .folio-fecha { font-size: 9pt; color: #DDE6F3; }
-
-    /* ── Datos del cliente ── */
-    .datos { margin-bottom: 16px; }
-    .datos td { border: 1px solid #E8F0FB; padding: 5px 9px; font-size: 9.5pt; }
-    .datos .lbl { background-color: #E8F0FB; font-weight: bold; color: #0A2342; width: 18%; }
-
-    /* ── Tabla de productos ── */
-    thead { display: table-header-group; }
-    tr { page-break-inside: avoid; }
-    .prod { margin: 14px 0; }
-    .prod thead th {
-        background-color: #0A2342;
-        color: #FFFFFF;
-        padding: 8px 10px;
-        font-size: 8.5pt;
-        text-align: left;
-        text-transform: uppercase;
-        letter-spacing: .04em;
-        border-bottom: 3px solid #B8860B;
-    }
-    .prod thead th.num { text-align: right; }
-    .prod tbody td { padding: 7px 10px; font-size: 9.5pt; border-bottom: 1px solid #E8F0FB; }
-    .prod tbody tr:nth-child(even) td { background-color: #F8FAFD; }
-    .num { text-align: right; }
-
-    /* ── Totales ── */
-    .total-section { page-break-inside: avoid; margin-top: 10px; }
-    .total { width: 50%; margin-left: 50%; }
-    .total td { padding: 6px 10px; font-size: 9.5pt; border: 1px solid #E8F0FB; }
-    .total .lbl { background-color: #E8F0FB; font-weight: bold; color: #0A2342; }
-    .total tr.final td { background-color: #FDF8E8; border-top: 2px solid #B8860B; font-weight: bold; font-size: 11.5pt; }
-    .total .gold { color: #B8860B; }
-
-    /* ── Nota ── */
-    .nota {
-        margin-top: 22px;
-        padding: 10px 14px;
-        border-left: 4px solid #4A90D9;
-        background-color: #F5F9FF;
-        font-size: 8.5pt;
-        color: #5A6A7E;
-        page-break-inside: avoid;
-    }
+    body { font-family: Helvetica; font-size: 10pt; color: #1A1A2E; }
+    .lbl { background-color: #E8F0FB; color: #0A2342; font-weight: bold; }
+    .titulo { font-size: 20pt; font-weight: bold; color: #D4AF37; }
+    .folio  { font-size: 14pt; font-weight: bold; color: #D4AF37; }
+    .pie { font-size: 8pt; color: #5A6A7E; text-align: center; border-top: 1px solid #C8D8EC; padding-top: 4px; }
+    th { background-color: #0A2342; color: #FFFFFF; font-size: 8.5pt; padding: 6px; text-align: left; }
+    td { padding: 5px 6px; }
 </style>
 </head>
 <body>
 
-<!-- Encabezado reducido: WeasyPrint lo repite en las páginas 2, 3, ... -->
-<div id="header-running">
-    <table>
-        <tr>
-            <td class="r-empresa">{{ config.nombre_empresa }}{% if config.rfc %} · RFC: {{ config.rfc }}{% endif %}</td>
-            <td class="r-folio">Factura # {{ venta.pk|stringformat:"05d" }}</td>
-        </tr>
-    </table>
-</div>
+<table width="100%" cellpadding="8" style="background-color:#0A2342; color:#FFFFFF;">
+  <tr>
+    {% if logo_path %}<td width="12%"><img src="{{ logo_path }}" width="55" height="55"></td>{% endif %}
+    <td>
+      <span class="titulo">FACTURA</span><br/>
+      {{ config.nombre_empresa }}{% if config.rfc %}<br/>RFC: {{ config.rfc }}{% endif %}
+    </td>
+    <td align="right">
+      <span class="folio">No. {{ venta.pk|stringformat:"05d" }}</span><br/>
+      {{ venta.fecha|date:"d/m/Y H:i" }} h
+    </td>
+  </tr>
+</table>
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td style="background-color:#B8860B; font-size:1pt;">&nbsp;</td></tr></table>
+<br/>
 
-<!-- Encabezado principal -->
-<table class="header">
+<table width="100%" border="1" cellpadding="4" style="border-color:#E8F0FB;">
+  <tr><td class="lbl" width="20%">Cliente</td><td width="30%">{{ venta.cliente.nombre }}</td>
+      <td class="lbl" width="20%">Correo</td><td width="30%">{{ venta.cliente.correo }}</td></tr>
+  <tr><td class="lbl">Teléfono</td><td>{{ venta.cliente.telefono|default:"-" }}</td>
+      <td class="lbl">Moneda</td><td>{{ config.moneda }}</td></tr>
+</table>
+<br/>
+
+<table width="100%" repeat="1" cellpadding="0">
+  <thead>
     <tr>
-        <td style="width:80px;">
-            {% if config.logo %}
-                <img src="{{ config.logo.url }}" alt="Logo">
-            {% else %}
-                <span class="logo-placeholder">&#128230;</span>
-            {% endif %}
-        </td>
-        <td>
-            <div class="titulo">FACTURA</div>
-            <div class="empresa-linea nombre-empresa">{{ config.nombre_empresa }}</div>
-            {% if config.rfc %}<div class="empresa-linea" style="font-size:9pt;">RFC: {{ config.rfc }}</div>{% endif %}
-        </td>
-        <td class="folio">
-            <div class="folio-num"># {{ venta.pk|stringformat:"05d" }}</div>
-            <div class="folio-fecha">{{ venta.fecha|date:"d/m/Y" }}</div>
-            <div class="folio-fecha">{{ venta.fecha|date:"H:i" }} h</div>
-        </td>
+      <th width="6%">#</th><th width="44%">Producto</th>
+      <th width="18%" align="right">Precio unit.</th>
+      <th width="10%" align="right">Cant.</th>
+      <th width="22%" align="right">Subtotal</th>
     </tr>
+  </thead>
+  <tbody>
+  {% for d in venta.detalles.all %}
+    <tr style="background-color:{% cycle '#FFFFFF' '#F2F6FC' %};">
+      <td>{{ forloop.counter }}</td>
+      <td>{{ d.producto.nombre }}</td>
+      <td align="right">${{ d.precio_unitario|floatformat:"2g" }}</td>
+      <td align="right">{{ d.cantidad }}</td>
+      <td align="right">${{ d.subtotal|floatformat:"2g" }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" align="center">Sin líneas de detalle registradas.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<br/>
+
+<table width="45%" align="right" border="1" cellpadding="5" style="border-color:#E8F0FB;">
+  <tr><td class="lbl">Subtotal</td><td align="right">${{ subtotal|floatformat:"2g" }}</td></tr>
+  <tr><td class="lbl">IVA ({{ config.iva_porcentaje }}%)</td><td align="right">${{ iva|floatformat:"2g" }}</td></tr>
+  <tr style="background-color:#FDF8E8;"><td class="lbl"><b>TOTAL</b></td>
+      <td align="right"><b>${{ total|floatformat:"2g" }}</b></td></tr>
 </table>
 
-<!-- Datos del cliente -->
-<table class="datos">
-    <tr>
-        <td class="lbl">Cliente</td><td>{{ venta.cliente.nombre }}</td>
-        <td class="lbl">Correo</td><td>{{ venta.cliente.correo|default:"—" }}</td>
-    </tr>
-    <tr>
-        <td class="lbl">Teléfono</td><td>{{ venta.cliente.telefono|default:"—" }}</td>
-        <td class="lbl">Moneda</td><td>{{ config.moneda }}</td>
-    </tr>
-    <tr>
-        <td class="lbl">Emisión</td><td>{{ venta.fecha|date:"d/m/Y H:i" }}</td>
-        <td class="lbl">IVA</td><td>{{ config.iva_porcentaje }}%</td>
-    </tr>
-</table>
+<br/><br/><br/>
+<p style="font-size:8pt; color:#5A6A7E;">
+  Documento generado por el sistema ERP Django de {{ config.nombre_empresa }}
+  el {{ hoy|date:"d/m/Y" }}.
+</p>
 
-<!-- Productos -->
-<table class="prod">
-    <thead>
-        <tr>
-            <th style="width:5%;">#</th>
-            <th style="width:41%;">Producto</th>
-            <th class="num" style="width:20%;">Precio unit.</th>
-            <th class="num" style="width:14%;">Cant.</th>
-            <th class="num" style="width:20%;">Subtotal</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for detalle in venta.detalles.all %}
-        <tr>
-            <td>{{ forloop.counter }}</td>
-            <td>{{ detalle.producto.nombre }}</td>
-            <td class="num">${{ detalle.precio_unitario|floatformat:2 }}</td>
-            <td class="num">{{ detalle.cantidad }}</td>
-            <td class="num">${{ detalle.subtotal|floatformat:2 }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="5" style="text-align:center; padding:16px; color:#5A6A7E;">
-                Sin líneas de detalle registradas.
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-
-<!-- Totales: subtotal, iva y total_con_iva se calculan en la vista -->
-<div class="total-section">
-    <table class="total">
-        <tr>
-            <td class="lbl">Subtotal (sin IVA)</td>
-            <td class="num">${{ subtotal|floatformat:2 }}</td>
-        </tr>
-        <tr>
-            <td class="lbl">IVA ({{ config.iva_porcentaje }}%)</td>
-            <td class="num">${{ iva|floatformat:2 }}</td>
-        </tr>
-        <tr class="final">
-            <td class="lbl" style="font-size:11.5pt;">TOTAL</td>
-            <td class="num gold">${{ total_con_iva|floatformat:2 }}</td>
-        </tr>
-    </table>
+<div id="contenido_pie" class="pie">
+  {{ config.nombre_empresa }} &nbsp;|&nbsp; Factura {{ venta.pk|stringformat:"05d" }}
+  &nbsp;|&nbsp; Página <pdf:pagenumber/> de <pdf:pagecount/>
 </div>
-
-<div class="nota">
-    <strong>Nota:</strong> Este documento es una representación de la factura generada por
-    el sistema ERP Django de {{ config.nombre_empresa }}.
-    {% if config.rfc %}RFC: {{ config.rfc }}.{% endif %}
-    Generado el {{ hoy|date:"d/m/Y" }}.
-</div>
-
 </body>
 </html>

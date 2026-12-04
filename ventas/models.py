@@ -156,6 +156,14 @@ class Pedido(models.Model):
         verbose_name='Total pagado'
     )
 
+
+    items_snapshot = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name='Snapshot de items del carrito',
+    )
+
+
     class Meta:
         verbose_name        = 'Pedido'
         verbose_name_plural = 'Pedidos'

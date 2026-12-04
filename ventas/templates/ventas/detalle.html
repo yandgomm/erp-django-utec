@@ -3,11 +3,41 @@
 {% block nav_ventas %}active{% endblock %}
 
 {% block content %}
+<style>
+  .acciones-factura { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  .btn-factura {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .6rem 1.1rem; border-radius: 10px;
+    font-family: inherit; font-weight: 600; font-size: .95rem;
+    text-decoration: none; cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  .btn-factura svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .btn-factura:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.22); }
+  .btn-factura:active { transform: translateY(0); }
+  .btn-factura:disabled { opacity: .7; cursor: wait; transform: none; }
+  .btn-imprimir { background: linear-gradient(135deg, #e0a800, #f2c230); color: #14301f; border: none; }
+  .btn-imprimir:hover { color: #14301f; filter: brightness(1.05); }
+</style>
+
 <div class="erp-page-title">
     <h2>💰 Venta #{{ venta.pk }}</h2>
     {% if user.is_authenticated %}
+    <div class="acciones-factura ms-auto">
+        <button type="button" id="btn-imprimir" class="btn-factura btn-imprimir"
+                data-url="{% url 'ventas:pdf' venta.pk %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            <span class="txt">Imprimir factura</span>
+        </button>
+
         <a href="{% url 'ventas:eliminar' venta.pk %}"
-           class="btn-erp-danger ms-auto">Eliminar venta</a>
+           class="btn-erp-danger">Eliminar venta</a>
+    </div>
     {% endif %}
 </div>
 
@@ -69,4 +99,48 @@
 </div>
 
 <a href="{% url 'ventas:lista' %}" class="btn-erp-primary">← Volver</a>
+
+<script>
+(function () {
+  var btn = document.getElementById('btn-imprimir');
+  if (!btn) return;
+  var label = btn.querySelector('.txt');
+
+  btn.addEventListener('click', function () {
+    var textoOriginal = label.textContent;
+    label.textContent = 'Preparando...';
+    btn.disabled = true;
+
+    fetch(btn.dataset.url, { credentials: 'same-origin' })
+      .then(function (resp) {
+        if (!resp.ok) { throw new Error('HTTP ' + resp.status); }
+        return resp.blob();
+      })
+      .then(function (blob) {
+        var url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+        var frame = document.createElement('iframe');
+        frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+        frame.src = url;
+        frame.onload = function () {
+          setTimeout(function () {
+            try {
+              frame.contentWindow.focus();
+              frame.contentWindow.print();
+            } catch (e) {
+              window.open(url, '_blank');
+            }
+          }, 400);
+        };
+        document.body.appendChild(frame);
+      })
+      .catch(function () {
+        alert('No se pudo preparar la factura para imprimir.');
+      })
+      .then(function () {
+        label.textContent = textoOriginal;
+        btn.disabled = false;
+      });
+  });
+})();
+</script>
 {% endblock %}
