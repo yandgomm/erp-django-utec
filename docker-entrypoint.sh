@@ -8,10 +8,7 @@ python manage.py migrate --noinput
  
 echo "==> [entrypoint] Estáticos..."
 python manage.py collectstatic --noinput --clear
- 
-echo "==> [entrypoint] Verificando WeasyPrint..."
-python -c "import weasyprint; print('WeasyPrint', weasyprint.__version__)"
- 
+  
 # Crea el superusuario solo si hay variables definidas; si ya existe, continúa.
 if [ -n "$DJANGO_SUPERUSER_USERNAME" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
     echo "==> [entrypoint] Superusuario..."
