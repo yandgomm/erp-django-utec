@@ -119,3 +119,21 @@ def verificar_stock_bajo(self, umbral: int = 5) -> dict:
         'productos_bajos': productos_bajos,
         'total':           len(productos_bajos),
     }
+
+# @app.task — crea una dependencia directa a la instancia de Celery
+from core.celery import app
+
+@app.task
+def mi_tarea():
+    ...
+# Problema: si ventas importa core.celery e core importa ventas,
+# podría haber una importación circular.
+
+# @shared_task — desacoplado de la instancia de Celery
+from celery import shared_task
+
+@shared_task
+def mi_tarea():
+    ...
+# Ventaja: ventas/tasks.py no importa nada de core/
+# La app Celery se asigna automáticamente cuando Django arranca
