@@ -266,8 +266,11 @@ CELERY_TASK_TIME_LIMIT       = 360  # 6 minutos (hard limit)
 CELERY_TASK_DEFAULT_QUEUE = 'erp_django'
 
 # En modo EAGER, las excepciones de la tarea se propagan (útil en tests)
-CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_TASK_EAGER_PROPAGATES = True 
 
-STRIPE_SECRET_KEY = ''
-STRIPE_PUBLISHABLE_KEY = ''
-STRIPE_WEBHOOK_SECRET = ''
+import os
+
+# ── Stripe ─────────────────────────────────────────
+STRIPE_SECRET_KEY      = os.environ.get('STRIPE_SECRET_KEY', '')
+STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY', '')
+STRIPE_WEBHOOK_SECRET  = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
