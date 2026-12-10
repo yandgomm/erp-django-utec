@@ -1,23 +1,3 @@
-
-#!/bin/sh
-# docker-entrypoint.sh — punto de entrada del contenedor ERP Django (Render)
-set -e
- 
-echo "==> [entrypoint] Migraciones..."
-python manage.py migrate --noinput
- 
-echo "==> [entrypoint] Estáticos..."
-python manage.py collectstatic --noinput --clear
-  
-# Crea el superusuario solo si hay variables definidas; si ya existe, continúa.
-if [ -n "$DJANGO_SUPERUSER_USERNAME" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
-    echo "==> [entrypoint] Superusuario..."
-    python manage.py createsuperuser --noinput || echo "Superusuario ya existe, continuando."
-fi
- 
-echo "==> [entrypoint] Iniciando Gunicorn..."
-exec gunicorn core.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 120 --log-file - --access-logfile -
-
 #!/bin/sh
 # docker-entrypoint.sh
 # Punto de entrada unificado para el contenedor ERP Django.
@@ -44,10 +24,10 @@ python manage.py collectstatic --noinput --clear
 echo "==> [entrypoint] Verificando la configuración de Django..."
 python manage.py check --deploy 2>/dev/null || python manage.py check
 
-# Superusuario de prácticas (fines educativos): se crea solo si no existe,
-# es decir, la primera vez que arranca con una base de datos nueva.
-echo "==> [entrypoint] Verificando y creando superusuario..."
-python manage.py shell -c "from django.contrib.auth import get_user_model; User = get_user_model(); User.objects.filter(username='admin').exists() or User.objects.create_superuser('admin', 'admin@email.com', '12345')"
+# Superusuario: solo si las variables estan definidas en Render.
+if [ -n "${DJANGO_SUPERUSER_USERNAME:-}" ] && [ -n "${DJANGO_SUPERUSER_PASSWORD:-}" ]; then
+    python manage.py createsuperuser --noinput || echo "No se creo (probablemente ya existe)."
+fi
 
 # ── W16: worker de Celery embebido (opción gratuita de Render) ───────
 # Render Free no ofrece Background Workers: el worker corre en segundo
@@ -73,5 +53,3 @@ exec gunicorn core.wsgi \
     --timeout 120 \
     --log-file - \
     --access-logfile -
-
- 
